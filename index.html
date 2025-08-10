@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>BookKarta — Animated Shop Demo</title>
+<style>
+  :root{
+    --blue:#2874f0; --yellow:#ff9f00; --muted:#6b7280; --bg:#f3f6fb;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter, system-ui, Arial; background:var(--bg); color:#111;
+  }
+
+  /* Header */
+  header{
+    background:var(--blue); color:#fff; padding:12px 16px; display:flex; align-items:center; gap:12px;
+    position:sticky; top:0; z-index:50;
+  }
+  .logo{width:36px;height:36px;border-radius:8px;background:var(--yellow);display:flex;align-items:center;justify-content:center;color:#000;font-weight:800}
+
+  /* container */
+  .wrap{max-width:520px;margin:16px auto;padding:12px}
+
+  /* card */
+  .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 8px 24px rgba(16,24,40,0.06);
+    transform-origin: center; transition:transform .28s cubic-bezier(.2,.9,.3,1),opacity .2s}
+  .card:hover{transform: translateY(-6px) scale(1.01)}
+
+  /* product grid */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .prod-img{width:100%;height:160px;object-fit:contain;background:#f8fafc;border-radius:8px;padding:8px}
+
+  /* product detail */
+  .detail-img{width:100%;height:320px;object-fit:contain;border-radius:10px;background:#f8fafc}
+
+  .title{font-weight:700;font-size:18px;margin:8px 0}
+  .price{font-weight:800;color:#16a34a;font-size:20px}
+
+  .btn{display:inline-block;width:100%;padding:12px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+  .btn.primary{background:var(--yellow);color:#111}
+  .btn.ghost{background:transparent;border:1px solid rgba(0,0,0,0.06);color:var(--blue)}
+
+  input, textarea{
+    width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #e6eefc;font-size:15px;
+  }
+
+  .center{text-align:center}
+  .muted{color:var(--muted);font-size:14px}
+
+  /* page transitions (show/hide) */
+  .page{display:none;opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s}
+  .page.active{display:block;opacity:1;transform:none}
+
+  /* QR and timer */
+  .qr{width:180px;height:180px;object-fit:contain;border-radius:10px;border:8px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,0.08)}
+  .timer{font-weight:800;color:#ef4444;font-size:18px;margin:8px 0}
+
+  /* reference button styles */
+  #refContinue{background:#ddd;color:#666}
+  #refContinue.enabled{background:var(--yellow);color:#111}
+
+  /* confirmation */
+  .tick{width:90px;height:90px;border-radius:50%;background:#16a34a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:46px;margin:10px auto}
+  .summary{font-size:14px;color:var(--muted);margin-top:8px}
+
+  @media (max-width:480px){
+    .grid{grid-template-columns:1fr}
+    .detail-img{height:240px}
+    .prod-img{height:120px}
+    .qr{width:150px;height:150px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">BK</div>
+  <div style="font-weight:700">BookKarta</div>
+</header>
+
+<div class="wrap">
+
+  <!-- PAGE: Home / Product list -->
+  <section id="page-home" class="page active">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:800;font-size:16px">Featured</div>
+          <div class="muted">Best sellers for you</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:700">₹25</div>
+          <div class="muted">Limited stock</div>
+        </div>
+      </div>
+      <hr style="margin:12px 0;border:none;border-top:1px solid #f0f2f5">
+      <div class="grid">
+        <!-- only one product for demo -->
+        <div style="cursor:pointer" onclick="openProduct()">
+          <img src="book.jpg" alt="Millionaire Mindset" class="prod-img">
+          <div class="title">Millionaire Mindset</div>
+          <div class="muted">Motivation • Finance • Habits</div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:10px">
+          <div class="price">₹25</div>
+          <button class="btn primary" onclick="openProduct()">View & Buy</button>
+          <button class="btn ghost" onclick="openProduct()">Quick look</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE: Product Detail -->
+  <section id="page-detail" class="page">
+    <div class="card center">
+      <img src="book.jpg" alt="Millionaire Mindset" class="detail-img">
+      <div class="title">Millionaire Mindset</div>
+      <div class="muted">By: BookKarta Originals</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <div>
+          <div class="price">₹25</div>
+          <div class="muted" style="font-size:13px">Instant demo delivery</div>
+        </div>
+        <div style="width:48%">
+          <button class="btn primary" onclick="toAddress()">Buy Now</button>
+        </div>
+      </div>
+      <button class="btn ghost" style="margin-top:10px" onclick="goHome()">Back to shop</button>
+    </div>
+  </section>
+
+  <!-- PAGE: Address -->
+  <section id="page-address" class="page">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:800">Delivery Details</div>
+          <div class="muted">Enter name, phone & address</div>
+        </div>
+      </div>
+
+      <input id="name" type="text" placeholder="Full name">
+      <input id="phone" type="tel" placeholder="Mobile number">
+      <textarea id="address" rows="4" placeholder="Full address (house, locality, city, pincode)"></textarea>
+
+      <div style="display:flex;gap:10px;margin-top:10px">
+        <button class="btn ghost" onclick="goBack('page-detail')">Back</button>
+        <button class="btn primary" onclick="submitAddress()">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE: Payment (QR + timer) -->
+  <section id="page-payment" class="page">
+    <div class="card center">
+      <div style="font-weight:700">Pay ₹25</div>
+      <div class="muted" style="margin-bottom:8px">Pay using UPI (scan QR or tap link)</div>
+      <div class="timer" id="timerDisplay">29:59</div>
+
+      <div style="margin:10px 0">
+        <!-- local qr.jpg will be used -->
+        <img id="qrimg" src="qrimg" alt="UPI QR" class="qr">
+      </div>
+
+      <div class="muted">UPI ID: <strong>ragini.kambale@ptyes</strong></div>
+      <div style="margin-top:8px">
+        <a id="upiLink" href="#" style="color:var(--blue);font-weight:700;text-decoration:none">Tap to Pay via UPI</a>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button class="btn ghost" onclick="goBack('page-address')">Back</button>
+        <button class="btn primary" onclick="gotoRef()">I have paid</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE: Reference Input -->
+  <section id="page-ref" class="page">
+    <div class="card">
+      <div style="font-weight:800">Enter Payment Reference</div>
+      <div class="muted">Type the UPI transaction reference / UPI ref shown in your app</div>
+      <input id="refInput" type="text" placeholder="Payment reference (e.g. TXN12345)" oninput="onRefInput()">
+      <div style="display:flex;gap:10px;margin-top:10px">
+        <button class="btn ghost" onclick="goBack('page-payment')">Back</button>
+        <button id="refContinue" class="btn" onclick="confirmRef()">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE: Confirmation -->
+  <section id="page-confirm" class="page">
+    <div class="card center">
+      <div class="tick">✓</div>
+      <h2 style="margin:8px 0">Order Confirmed</h2>
+      <div class="muted">Thank you! Your order for <strong>Millionaire Mindset</strong> is confirmed.</div>
+      <div class="summary" id="orderSummary"></div>
+      <button class="btn primary" style="margin-top:14px" onclick="goHome()">Back to Shop</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- audio -->
+<audio id="successSound" src="sound.mp3" preload="auto"></audio>
+
+<script>
+  // --- config ---
+  const UPI_ID = 'ragini.kambale@ptyes';
+  const AMOUNT = '25.00';
+  const PRODUCT = 'Millionaire Mindset';
+
+  // upi deep link using URI scheme (works on mobile)
+  const upiDeep = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PRODUCT)}&am=${AMOUNT}&cu=INR`;
+  document.getElementById('upiLink').href = upiDeep;
+  document.getElementById('upiLink').textContent = `Pay ₹${AMOUNT} via UPI`;
+
+  // pages
+  function showPage(id){
+    document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function goHome(){ showPage('page-home'); stopTimer(); }
+  function openProduct(){ showPage('page-detail'); }
+  function toAddress(){ showPage('page-address'); }
+  function goBack(page){ showPage(page); }
+
+  // Address submit
+  function submitAddress(){
+    const n = document.getElementById('name').value.trim();
+    const ph = document.getElementById('phone').value.trim();
+    const addr = document.getElementById('address').value.trim();
+    if(!n || !ph || !addr){
+      alert('Please fill name, phone and address before continuing.');
+      return;
+    }
+    // store
+    window._order = {name:n, phone:ph, address:addr};
+    showPage('page-payment');
+    startTimer(29,59);
+  }
+
+  // Timer logic
+  let timerInterval = null;
+  function startTimer(mins, secs){
+    stopTimer();
+    let total = mins*60 + secs;
+    const el = document.getElementById('timerDisplay');
+    el.textContent = formatTime(total);
+    timerInterval = setInterval(()=> {
+      total--;
+      if(total < 0){
+        clearInterval(timerInterval);
+        el.textContent = 'Time Over';
+        // optionally disable proceed
+      } else {
+        el.textContent = formatTime(total);
+      }
+    },1000);
+  }
+  function stopTimer(){ if(timerInterval) clearInterval(timerInterval); timerInterval = null; }
+  function formatTime(t){ const m=Math.floor(t/60), s=t%60; return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); }
+
+  // go to reference step
+  function gotoRef(){
+    // user indicated they paid
+    showPage('page-ref');
+    stopTimer();
+    // reset ref field/button state
+    document.getElementById('refInput').value = '';
+    updateRefButton();
+  }
+
+  // reference input handling
+  function onRefInput(){
+    updateRefButton();
+  }
+  function updateRefButton(){
+    const v = document.getElementById('refInput').value.trim();
+    const btn = document.getElementById('refContinue');
+    if(v.length>0){
+      btn.classList.add('enabled');
+      btn.disabled = false;
+    } else {
+      btn.classList.remove('enabled');
+      btn.disabled = false; // keep clickable to show alert as requested
+    }
+  }
+
+  // final confirm
+  function confirmRef(){
+    const v = document.getElementById('refInput').value.trim();
+    if(!v){
+      alert('Please enter payment reference number.');
+      return;
+    }
+    // success
+    showPage('page-confirm');
+    // fill order summary
+    const o = window._order || {};
+    document.getElementById('orderSummary').textContent = `${o.name || ''} • ${o.phone || ''} • ${o.address || ''} • Ref: ${v}`;
+    // play sound
+    const snd = document.getElementById('successSound');
+    snd.currentTime = 0;
+    snd.play().catch(()=>{/* may be blocked until user interacts; but user clicked so ok */});
+  }
+
+  // initialize
+  showPage('page-home');
+
+  // small UX: enable pressing Enter on ref to confirm
+  document.getElementById('refInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ confirmRef(); }
+  });
+</script>
+</body>
+</html>
